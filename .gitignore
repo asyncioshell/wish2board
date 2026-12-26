@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.work/
+debug.log
+
+work/
+spec.json
+constraints.json
+report.json
+spec_stdout.json
+ledger.json
+verify_stdout.json
