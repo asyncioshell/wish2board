@@ -1,0 +1,26 @@
+name: Wish2Board CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-cases:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # Actions runner 未安装嘉立创 EDA 专业版，显式走离线降级路径：
+      # CLI 原生校验标记 SKIP，其余 ERC/DFM/网表/指标/BOM 检查照常严格断言。
+      # 原生 `lceda-pro format validate` 实测记录见 README 目标验收表。
+      - name: Run all reproducible test cases
+        env:
+          WISH2BOARD_NO_EDA_CLI: "1"
+        run: python -m wish2board test
+      - name: CLI smoke check
+        run: |
+          python -m wish2board compile --wish "做一块锂电池供电的 555 呼吸灯板，要能 Type-C 充电" --out spec.json > spec_stdout.json
+          python -m wish2board ledger --spec spec.json --lock-out constraints.json > ledger.json
+          python -m wish2board verify --project fixtures/555_breathing_led_after.epro2 --no-cli --report report.json
