@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wish2board"
+version = "0.1.0"
+description = "许愿式硬件增量改版引擎 - 基于嘉立创EDA V3 工程数据"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+wish2board = "wish2board.cli:main"
+
+[tool.setuptools]
+packages = ["wish2board"]
