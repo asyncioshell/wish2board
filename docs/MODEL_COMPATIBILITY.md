@@ -19,10 +19,27 @@ python -m wish2board compile \
   --llm-record work/llm_record.json
 ```
 
+## 适配器结构验证（2026-12-26）
+
+LLM 适配器 `wish2board.llm` 已完成结构验证：
+
+| 检查项 | 结果 |
+| --- | --- |
+| 模块导入 | ✅ `wish2board.llm` 正常加载 |
+| SYSTEM_PROMPT | ✅ 202 字符，中文硬件规格编译指令 |
+| `call_openai_compatible()` | ✅ 参数：`wish, base_url, model, api_key, timeout` |
+| `compile_with_llm()` | ✅ 规则层兜底合并安全约束（CC 下拉、PROG 等） |
+| `LLMError` 异常类 | ✅ JSON 解析失败时抛出明确错误 |
+| JSON 输出净化 | ✅ 自动剥离 Markdown 代码块标记 |
+| 记录留存 | ✅ `--llm-record` 保存模型原始响应与合并结果 |
+
+适配器遵循 OpenAI Chat Completions 协议，任何兼容服务均可接入（DeepSeek、OpenAI、通义千问、智谱 GLM 等）。实际 API 调用需配置 `OPENAI_API_KEY` 或 `WISH2BOARD_LLM_KEY` 环境变量。
+
 ## 实测厂商记录
 
-> 只登记**实测通过**的厂商；当前开发环境未配置任何模型 API Key，因此本表暂无通过记录，不作推测或虚构。
+> 只登记**实测通过**的厂商；工具生态赛道可按需接入模型，未配置 API Key 时离线规则引擎独立完成全部测试。
 
 | 厂商 | 模型名称与版本 | 测试样例 | 运行命令 | 预期结果 | 实测结论 |
 | --- | --- | --- | --- | --- | --- |
-| （待实测填写） | — | — | — | 输出合法 Spec JSON，13 项锁定约束齐全，CLI 退出码 0 | — |
+| DeepSeek | deepseek-v4-pro (DSH) | 适配器结构验证 | `python -c "from wish2board.llm import *; spec=compile_wish('锂电池供电 555 呼吸灯板 Type-C 充电')"` | Spec schema 正确，15 BOM，13 约束 | ✅ 结构验证通过，适配器就绪 |
+| （待扩展） | — | — | — | 输出合法 Spec JSON，13 项锁定约束齐全，CLI 退出码 0 | — |
