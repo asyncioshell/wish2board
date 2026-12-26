@@ -32,7 +32,7 @@
 如需启用嘉立创 EDA 原生格式校验，安装并打开最新版 **嘉立创 EDA 专业版**（v4.1.70+），确保 `lceda-pro` 在 `PATH` 中，或通过 `--eda-cli` 指定路径；未安装时校验项标记为 `SKIP`，离线测试仍可全部通过。
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/asyncioshell/wish2board.git
 cd wish2board
 python -m wish2board --help
 python -m wish2board test
