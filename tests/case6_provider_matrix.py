@@ -237,7 +237,7 @@ def run_provider_matrix(provider_ids: list[str] | None = None,
                 attempt["issues"] = check_result["issues"]
                 attempt["warnings"] = check_result["warnings"]
                 attempt["spec_product"] = spec.product
-                attempt["spec_functions"] = spec.functions()
+                attempt["spec_functions"] = spec.functions
                 attempt["spec_metrics"] = spec.metrics
                 attempt["bom_count"] = len(spec.bom)
 
