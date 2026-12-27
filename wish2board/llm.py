@@ -25,7 +25,7 @@ class LLMError(RuntimeError):
 
 
 def call_openai_compatible(wish: str, base_url: str, model: str,
-                           api_key: str, timeout: float = 30.0) -> Dict[str, Any]:
+                           api_key: str, timeout: float = 90.0) -> Dict[str, Any]:
     url = base_url.rstrip("/") + "/chat/completions"
     payload = {
         "model": model,
