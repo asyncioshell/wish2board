@@ -132,7 +132,7 @@ python tests/case6_provider_matrix.py --ci
 - **ERC/DFM 覆盖范围**：25 项规则 + 几何网表还原为工程级可机检子集（关键引脚、网表一致性、板框边距、焊盘/走线/过孔间距），不替代 EDA 内仿真、信号完整性分析、热分析与安规认证。**锂电池充电 / Type-C 属安全相关功能，本作品结论仅为可机检规则输出，不构成产品认证意见；尚未做打样实测，电池温升、充放电保护、USB PD 协议兼容等需另行验证。**
 - **参考成本**：依赖内置料价表，实际采购以立创商城当日报价为准；
 - **模型实测**：适配器与 10 家厂商注册表已就绪（覆盖 OpenAI 兼容 + Anthropic Messages + Gemini 三种协议），DeepSeek 已实测通过（3/3），其余厂商适配器代码就绪、API Key 待配置。实测结果持续补充至 `docs/MODEL_COMPATIBILITY.md`；
-- **CI 门禁诚实边界**：CI 有两处 `continue-on-error: true`（Step 5 smoke check + provider-matrix job），`workflow success` 不等于这两道门禁真正参与判定。smoke check 历史上曾因 `windows-latest` runner 缺少 `lceda-pro` CLI 而失败（根因：Step 5 未设 `WISH2BOARD_NO_EDA_CLI=1`），现已通过 env + `--no-cli` 修复，Run #16 双 job 为 success；`continue-on-error` 属临时兜底，赛后应移除以恢复严格门禁。离线降级 `WISH2BOARD_NO_EDA_CLI=1` 下原生 CLI 校验为 SKIP，完整的 `lceda-pro format validate` 实测记录仅存在于本地和文档中。`provider-matrix` 未配置 API Key 时 case6 输出 SKIP、无矩阵产物上传，仓库内暂无长期可复现的厂商实测记录。
+- **CI 门禁诚实边界**：CI 有两处 `continue-on-error: true`（Step 5 smoke check + provider-matrix job），`workflow success` 不等于这两道门禁真正参与判定。smoke check 历史上曾因 `windows-latest` runner 缺少 `lceda-pro` CLI 而失败（根因：Step 5 未设 `WISH2BOARD_NO_EDA_CLI=1`），现已通过 env + `--no-cli` 修复，Run #16 双 job 为 success；`continue-on-error` 属临时兜底，赛后应移除以恢复严格门禁。离线降级 `WISH2BOARD_NO_EDA_CLI=1` 下原生 CLI 校验为 SKIP，完整的 `lceda-pro format validate` 实测记录仅存在于本地和文档中。`provider-matrix` 中未配置 API Key 的厂商 case6 输出 SKIP；DeepSeek 已实测通过（3/3），实测结论与可复现命令见 `docs/MODEL_COMPATIBILITY.md`。
 
 ---
 
