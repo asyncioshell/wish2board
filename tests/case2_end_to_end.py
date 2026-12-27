@@ -9,7 +9,7 @@ FIX = os.path.join(ROOT, "fixtures")
 
 from wish2board.export import export_all
 from wish2board.netlist import compare_netlists, extract_pcb, extract_schematic
-from wish2board.rules import normalize_project, verify_project
+from wish2board.rules import detect_eda_cli, normalize_project, verify_project
 from wish2board.spec import compile_wish
 from wish2board.v3log import load_project
 
@@ -27,7 +27,14 @@ assert "DFM_PAD_INSIDE_BOARD" in r_before["failing"]
 # 修复后的工程经规范化，应获得 CLI 0 error 与 P0=0
 after = load_project(os.path.join(FIX, "555_breathing_led_after.epro2"))
 norm = normalize_project(after)
-assert norm["ok"] is True
+if detect_eda_cli() is None:
+    # 未安装嘉立创 EDA 专业版时（如 GitHub Actions 干净环境）离线降级：
+    # normalize_project 仍完成 V3 Schema 与 PAD_NET 规范化，仅跳过原生 CLI 复验
+    assert norm["ok"] is None and norm["cli"] is None
+    cli_message = "SKIP: 未检测到 lceda-pro CLI（离线降级，仅本地规范化）"
+else:
+    assert norm["ok"] is True
+    cli_message = norm["cli"]["message"]
 r_after = verify_project(after, spec)
 assert r_after["ok"] is True and r_after["summary"]["P0"] == 0
 assert r_after["summary"]["by_category"]["CLI"] == 1
@@ -51,5 +58,5 @@ print(json.dumps({
     "after_P0": r_after["summary"]["P0"], "after_pads": len(pcb["pads"]),
     "after_tracks": len(pcb["tracks"]), "after_vias": len(pcb["vias"]),
     "netlist_diff": len(cmp["diffs"]),
-    "eda_cli": norm["cli"]["message"], "normalization_log": norm["log"],
+    "eda_cli": cli_message, "normalization_log": norm["log"],
 }, ensure_ascii=False, indent=2))
