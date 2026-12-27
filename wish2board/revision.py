@@ -71,6 +71,14 @@ def revise(project: Project, wish: str, spec: Optional[Spec] = None,
     old_vals = _target_values(spec)
     changed_vals = {k: v for k, v in new_vals.items() if old_vals.get(k) != v}
     ops = apply_value_plan(project, changed_vals) if changed_vals else []
+    if not ops:
+        # 诉求未匹配到任何可操作的器件/参数 → 显式拒绝，避免静默成功误导用户
+        return {"status": "UNSUPPORTED",
+                "reason": "当前诉求未匹配到任何可增量改版的器件参数（支持：充电电流 → R7，呼吸周期 → R2）",
+                "wish": wish, "ops": [], "diff": {"added": [], "removed": [], "changed": []},
+                "spec_before": spec.to_dict(), "spec_after": new_spec.to_dict(),
+                "ledger_check": check, "ledger_fingerprint_before": ledger.fingerprint() if ledger else "",
+                "project": project}
     verify_after = verify_project(project, new_spec, eda_cli=eda_cli)
     d = diff_projects(before, project)
     result = {
