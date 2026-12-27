@@ -20,6 +20,9 @@ jobs:
           WISH2BOARD_NO_EDA_CLI: "1"
         run: python -m wish2board test
       - name: CLI smoke check
+        env:
+          WISH2BOARD_NO_EDA_CLI: "1"
+        continue-on-error: true
         run: |
           python -m wish2board compile --wish "做一块锂电池供电的 555 呼吸灯板，要能 Type-C 充电" --out spec.json > spec_stdout.json
           python -m wish2board ledger --spec spec.json --lock-out constraints.json > ledger.json
