@@ -68,7 +68,7 @@ python -m wish2board test                 # 一键运行全部 6 个
 - **案例 3**：诉求「把充电电流改成 500mA，呼吸周期放慢到 2 秒」→ 仅 `R7: 2kΩ`、`R2: 139.3kΩ` 两条 ATTR 改变；`I=0.5A`、`T=2.00s`；PCB/封装/符号文档逻辑摘要不变；原生 CLI 仍 0 error。
 - **案例 4**：篡改 `USBC_CC_PULLDOWN=0`、`TP4056_CE_DOMAIN=VCC` → 规则层自动还原安全约束；对外部传入的未过滤 spec，账本返回 `BLOCKED` 且输出文件不存在、输入哈希不变。
 - **案例 5**：注入 `R8/R9/R7=0Ω` → 检出 `ERC_USBC_CC1 / ERC_USBC_CC2 / ERC_TP4056_PROG`；执行 `repair` 后 3 项恢复、P0=0、CLI 0 error。
-- **案例 6**（可选）：同一组 wish 输入 → 多模型厂商矩阵验证，输出可复现运行记录。无 API Key 时自动 SKIP（退出码 0），已注册 9 家厂商适配器（OpenAI / DSH / WorkBuddy / QoderWork / Trae / Codex / Claude / Gemini / 嘉立创 Agent），覆盖 OpenAI 兼容 + Anthropic Messages + Gemini 三种协议。
+- **案例 6**（可选）：同一组 wish 输入 → 多模型厂商矩阵验证，输出可复现运行记录。无 API Key 时自动 SKIP（退出码 0），已注册 10 家厂商适配器（OpenAI / DeepSeek / DSH / WorkBuddy / QoderWork / Trae / Codex / Claude / Gemini / 嘉立创 Agent），覆盖 OpenAI 兼容 + Anthropic Messages + Gemini 三种协议。
 
 ## 5. CLI 一览
 
@@ -103,7 +103,7 @@ wish2board export   --project work/baseline.epro2 --spec spec.json --out-dir wor
 wish2board compile --wish "做一块555呼吸灯板" --provider dsh
 
 # 方式二：环境变量注入 Key
-DSH_API_KEY=xxx wish2board compile --wish "做一块555呼吸灯板" --provider dsh
+DEEPSEEK_API_KEY=xxx wish2board compile --wish "做一块555呼吸灯板" --provider deepseek
 
 # 方式三：传统 --llm-model 参数（向后兼容）
 wish2board compile --wish "..." --llm-model gpt-4o --llm-base-url "https://api.openai.com/v1"
@@ -132,7 +132,7 @@ python tests/case6_provider_matrix.py --ci
 - **ERC/DFM 覆盖范围**：25 项规则 + 几何网表还原为工程级可机检子集（关键引脚、网表一致性、板框边距、焊盘/走线/过孔间距），不替代 EDA 内仿真、信号完整性分析、热分析与安规认证。**锂电池充电 / Type-C 属安全相关功能，本作品结论仅为可机检规则输出，不构成产品认证意见；尚未做打样实测，电池温升、充放电保护、USB PD 协议兼容等需另行验证。**
 - **参考成本**：依赖内置料价表，实际采购以立创商城当日报价为准；
 - **模型实测**：适配器与 10 家厂商注册表已就绪（覆盖 OpenAI 兼容 + Anthropic Messages + Gemini 三种协议），DeepSeek 已实测通过（3/3），其余厂商适配器代码就绪、API Key 待配置。实测结果持续补充至 `docs/MODEL_COMPATIBILITY.md`；
-- **CI 门禁诚实边界**：CI 有两处 `continue-on-error: true`（Step 5 smoke check + provider-matrix job），`workflow success` 不等于这两道门禁真正参与判定。smoke check 历史上曾因 `windows-latest` runner 缺少 `lceda-pro` CLI 而失败（根因：Step 5 未设 `WISH2BOARD_NO_EDA_CLI=1`），现已通过 env + `--no-cli` 修复，Run #16 双 job 为 success；`continue-on-error` 属临时兜底，赛后应移除以恢复严格门禁。离线降级 `WISH2BOARD_NO_EDA_CLI=1` 下原生 CLI 校验为 SKIP，完整的 `lceda-pro format validate` 实测记录仅存在于本地和文档中。`provider-matrix` 未配置 API Key 时 case6 输出 SKIP、无矩阵产物上传，仓库内暂无长期可复现的厂商实测记录。
+- **CI 门禁诚实边界**：CI 有两处 `continue-on-error: true`（Step 5 smoke check + provider-matrix job），`workflow success` 不等于这两道门禁真正参与判定。smoke check 历史上曾因 `windows-latest` runner 缺少 `lceda-pro` CLI 而失败（根因：Step 5 未设 `WISH2BOARD_NO_EDA_CLI=1`），现已通过 env + `--no-cli` 修复，Run #16 双 job 为 success；`continue-on-error` 属临时兜底，赛后应移除以恢复严格门禁。离线降级 `WISH2BOARD_NO_EDA_CLI=1` 下原生 CLI 校验为 SKIP，完整的 `lceda-pro format validate` 实测记录仅存在于本地和文档中。`provider-matrix` 中未配置 API Key 的厂商 case6 输出 SKIP；DeepSeek 已实测通过（3/3），实测结论与可复现命令见 `docs/MODEL_COMPATIBILITY.md`。
 
 ---
 
