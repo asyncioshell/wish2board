@@ -23,12 +23,16 @@ https://github.com/asyncioshell/wish2board
 | 5 | 闭环复验与修复 | `case5_violation_and_repair.py` | 注入 3 项 P0 → 修复后 P0=0 |
 | 6 | EDA CLI 实质接入 | `lceda-pro format validate` | JLCEDA Pro 4.1.128 |
 
-一键复现：`python -m wish2board test` → SUMMARY: 5/5 passed
+一键复现：`python -m wish2board test` → SUMMARY: 6/6 passed
+
+## 模型厂商实测
+- DeepSeek (`deepseek-chat`)：case6 全矩阵 3/3 通过
+- WorkBuddy (`deepseek-v4.1-flash`  via Tencent MaaS)：case6 全矩阵 3/3 通过
+- 其余 8 家：适配器代码就绪，配置 API Key 即用
 
 ## 现有限制
 - 改版后采购料号需按新阻值另行匹配
 - ERC/DFM 为可机检子集，不替代官方原生 DRC
-- 模型兼容性：适配器就绪，当前未配置 API Key（工具生态赛道可按需接入）
 
 ## 参赛话题（README 与演示视频简介须完整保留）
 #嘉立创EDA AI生态热身赛
