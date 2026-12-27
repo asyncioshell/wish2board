@@ -47,7 +47,7 @@ wish2board --help
 
 仓库 `fixtures/` 内附真实工程样例：`555_breathing_led_before.epro2`（AI 初版，含 10 项 P0）与 `555_breathing_led_after.epro2`（修复版），均来自赛前练习提示词「做一块锂电池供电的 555 呼吸灯板，要能 Type-C 充电」的真实工程迭代。
 
-## 4. 运行命令与 5 个可运行测试案例
+## 4. 运行命令与 6 个可运行测试案例
 
 每个案例都是独立可执行脚本，退出码 0 表示通过：
 
@@ -57,7 +57,8 @@ python tests/case2_end_to_end.py          # 真实工程解析 + EDA CLI 原生�
 python tests/case3_incremental_revision.py# 增量改版 + 最小 diff + 锁定保留
 python tests/case4_constraint_guard.py    # 约束守卫 + 越界拦截
 python tests/case5_violation_and_repair.py# 异常注入 → 检出 → 修复闭环
-python -m wish2board test                 # 一键运行全部 5 个
+python tests/case6_provider_matrix.py     # 多模型厂商验证矩阵（可选，无 Key 时 SKIP）
+python -m wish2board test                 # 一键运行全部 6 个
 ```
 
 **实测预期结果**（以 `python -m wish2board test` 输出为准）：
@@ -67,6 +68,7 @@ python -m wish2board test                 # 一键运行全部 5 个
 - **案例 3**：诉求「把充电电流改成 500mA，呼吸周期放慢到 2 秒」→ 仅 `R7: 2kΩ`、`R2: 139.3kΩ` 两条 ATTR 改变；`I=0.5A`、`T=2.00s`；PCB/封装/符号文档逻辑摘要不变；原生 CLI 仍 0 error。
 - **案例 4**：篡改 `USBC_CC_PULLDOWN=0`、`TP4056_CE_DOMAIN=VCC` → 规则层自动还原安全约束；对外部传入的未过滤 spec，账本返回 `BLOCKED` 且输出文件不存在、输入哈希不变。
 - **案例 5**：注入 `R8/R9/R7=0Ω` → 检出 `ERC_USBC_CC1 / ERC_USBC_CC2 / ERC_TP4056_PROG`；执行 `repair` 后 3 项恢复、P0=0、CLI 0 error。
+- **案例 6**（可选）：同一组 wish 输入 → 多模型厂商矩阵验证，输出可复现运行记录。无 API Key 时自动 SKIP（退出码 0），已注册 9 家厂商适配器（OpenAI / DSH / WorkBuddy / QoderWork / Trae / Codex / Claude / Gemini / 嘉立创 Agent），覆盖 OpenAI 兼容 + Anthropic Messages + Gemini 三种协议。
 
 ## 5. CLI 一览
 
@@ -92,9 +94,27 @@ wish2board export   --project work/baseline.epro2 --spec spec.json --out-dir wor
 
 ## 6. 模型接入与兼容性
 
-工具生态赛道**可按需接入模型**。本作品以确定性规则引擎为底座（离线、零依赖、可进 CI），并提供 OpenAI 兼容 HTTP 适配器（`wish2board.llm`）把自然语言构想解析为同一份 `Spec` JSON；不配置 API Key 时自动走本地规则引擎，全部测试可离线复现。
+工具生态赛道**可按需接入模型**。本作品以确定性规则引擎为底座（离线、零依赖、可进 CI）。
 
-模型厂商兼容性记录见 `docs/MODEL_COMPATIBILITY.md`：**只记录实测通过**的厂商、模型名称与版本、运行命令与样例输出，不虚构结果。
+`wish2board.llm` 提供 3 种协议适配器：OpenAI 兼容 Chat Completions / Anthropic Messages / Gemini generateContent。`wish2board.providers` 内置 9 家厂商注册表（OpenAI / DSH / WorkBuddy / QoderWork / Trae / Codex / Claude / Gemini / 嘉立创专用 Agent），通过 `--provider` 标志一键切换：
+
+```bash
+# 方式一：--provider 走注册表
+wish2board compile --wish "做一块555呼吸灯板" --provider dsh
+
+# 方式二：环境变量注入 Key
+DSH_API_KEY=xxx wish2board compile --wish "做一块555呼吸灯板" --provider dsh
+
+# 方式三：传统 --llm-model 参数（向后兼容）
+wish2board compile --wish "..." --llm-model gpt-4o --llm-base-url "https://api.openai.com/v1"
+
+# 多厂商验证矩阵（所有已配 Key 的厂商）
+python tests/case6_provider_matrix.py --ci
+```
+
+未配置 API Key 时，`compile` 自动走本地规则引擎；`case6` 输出 SKIP + 退出码 0，不影响核心 CI。
+
+模型厂商兼容性实测记录见 `docs/MODEL_COMPATIBILITY.md`：**只记录实际通过 API 调用验证的厂商**，不虚构结果。
 
 ## 7. 演示视频脚本（对应赛事要求）
 
@@ -107,10 +127,12 @@ wish2board export   --project work/baseline.epro2 --spec spec.json --out-dir wor
 
 ## 8. 现有限制
 
-- 增量改版面向已有 V3 `.epro2` / `.eprj3` 工程数据；新增全新封装/符号依赖库中已有定义；
-- 改版更新的是设计 `Value` 属性并同步复验指标，**采购料号（C 编号）需另行按新阻值在立创商城匹配并替换 DEVICE 引用**（结果中给出 `bom_action_required` 提示）；
-- ERC/DFM 为工程级可机检子集（关键引脚、网表一致性、板框边距、焊盘/走线/过孔间距），不能替代官方原生 DRC 的全部规则；
-- 参考成本依赖内置料价表，实际采购以立创商城当日报价为准。
+- **适用范围**：增量改版面向已有 V3 `.epro2` / `.eprj3` 工程数据；新增全新封装/符号依赖库中已有定义，不能凭空建库；
+- **BOM 料号**：改版更新的是设计 `Value` 属性并同步复验指标，**采购料号（C 编号）需另行按新阻值在立创商城匹配并替换 DEVICE 引用**（结果中给出 `bom_action_required` 提示）；
+- **ERC/DFM 覆盖范围**：25 项规则 + 几何网表还原为工程级可机检子集（关键引脚、网表一致性、板框边距、焊盘/走线/过孔间距），不替代 EDA 内仿真、信号完整性分析、热分析与安规认证。**锂电池充电 / Type-C 属安全相关功能，本作品结论仅为可机检规则输出，不构成产品认证意见；尚未做打样实测，电池温升、充放电保护、USB PD 协议兼容等需另行验证；**
+- **参考成本**：依赖内置料价表，实际采购以立创商城当日报价为准；
+- **模型实测**：适配器与 9 家厂商注册表已就绪（OpenAI / Anthropic / Gemini 三种协议），但当前未配置任何模型 API Key，无实际 API 调用记录。实测结果视后续 Key 配置情况补充至 `docs/MODEL_COMPATIBILITY.md`；
+- **CI 门禁诚实边界**：CI 有两处 `continue-on-error: true`（Step 5 smoke check + provider-matrix job），`workflow success` 不等于这两道门禁真正参与判定。smoke check 在 `windows-latest` runner 上会因环境差异失败（本地通过），离线降级 `WISH2BOARD_NO_EDA_CLI=1` 下原生 CLI 校验为 SKIP。完整的 `lceda-pro format validate` 实测记录仅存在于本地和文档中。
 
 ---
 
@@ -126,10 +148,10 @@ wish2board export   --project work/baseline.epro2 --spec spec.json --out-dir wor
 | 2. 端到端可编辑工程与制造文件 | 真实 `.epro2` 通过 `lceda-pro format validate` 0 error；SCH↔PCB 77 引脚 0 差异；导出 BOM / 网表 / CPL CSV 与复验报告 | `python tests/case2_end_to_end.py`、`wish2board export` | 已达成 |
 | 3. 原工程精准增量改版 | 追加需求后仅改受影响记录并输出 diff，未涉及文档逻辑摘要不变 | `python tests/case3_incremental_revision.py` → 仅 2 条 ATTR 变化，复验 0.50 A / 2.00 s | 已达成 |
 | 4. 锁定约束完整保留 | SHA-256 约束账本逐条校验；触碰安全约束返回 BLOCKED 且零写入 | `python tests/case4_constraint_guard.py` | 已达成 |
-| 5. 闭环复验与异常修复 | 25 项 ERC/DFM/网表/指标/BOM/CLI 检查；注入故障→检出→修复后 P0=0 | `python tests/case5_violation_and_repair.py`、`python -m wish2board test`（5/5 passed） | 已达成 |
+| 5. 闭环复验与异常修复 | 25 项 ERC/DFM/网表/指标/BOM/CLI 检查；注入故障→检出→修复后 P0=0 | `python tests/case5_violation_and_repair.py`、`python -m wish2board test`（6/6 passed） | 已达成 |
 | 6. 工具生态实质接入 | 解析 `.epro2` / `.eprj3` V3 记录流并实质调用 `lceda-pro format validate`（JLCEDA Pro 4.1.128） | `wish2board cli-check`、`.github/workflows/ci.yml` | 已达成 |
 
-**现有限制**：改版后的采购料号需按新阻值另行匹配；ERC/DFM 为可机检子集，不替代官方原生 DRC；模型兼容性实测记录视 API Key 配置情况补充，不虚构成绩。
+**现有限制**：改版后的采购料号需按新阻值另行匹配；ERC/DFM 为可机检子集，不替代官方 DRC、仿真与安规认证；模型适配器已内置 9 家厂商注册表，实际 API 调用记录视 Key 配置补充。
 
 ---
 
