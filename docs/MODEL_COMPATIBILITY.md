@@ -14,11 +14,12 @@
 | `call_anthropic_messages()` | Anthropic Messages | `{base_url}/messages` |
 | `call_gemini_generate_content()` | Gemini generateContent | `{base_url}/models/{model}:generateContent` |
 
-`wish2board.providers` 内置 **9 家厂商注册表**：
+`wish2board.providers` 内置 **10 家厂商注册表**：
 
 | 厂商 ID | 名称 | 协议 | 认证方式 |
 |---------|------|------|----------|
 | `openai` | OpenAI | openai | `OPENAI_API_KEY` |
+| `deepseek` | DeepSeek | openai | `DEEPSEEK_API_KEY` |
 | `dsh` | DeepSeek Harness | openai | `DSH_API_KEY` |
 | `workbuddy` | WorkBuddy | openai | `WORKBUDDY_API_KEY` |
 | `qoderwork` | QoderWork | openai | `QW_API_KEY` |
@@ -58,7 +59,7 @@ LLM 适配器与多厂商注册表已完成结构验证：
 | 检查项 | 结果 |
 | --- | --- |
 | 模块导入 | ✅ `wish2board.llm` 正常加载 |
-| 模块导入 | ✅ `wish2board.providers` 正常加载，9 家厂商注册 |
+| 模块导入 | ✅ `wish2board.providers` 正常加载，10 家厂商注册 |
 | SYSTEM_PROMPT | ✅ 中文硬件规格编译指令 |
 | `call_openai_compatible()` | ✅ 参数：`wish, base_url, model, api_key, timeout` |
 | `call_anthropic_messages()` | ✅ Anthropic Messages API 适配（`x-api-key`, `anthropic-version` 头） |
@@ -75,8 +76,9 @@ LLM 适配器与多厂商注册表已完成结构验证：
 
 ## 实测厂商记录
 
-> 只登记**实测通过**的厂商（通过 API 实际调用模型完成 Spec 编译并返回合法 JSON，不含纯本地结构验证）。当前未配置任何模型 API Key，离线规则引擎独立完成全部测试。适配器代码结构验证见上表，不计入模型兼容性加分。
+> 只登记**实测通过**的厂商（通过 API 实际调用模型完成 Spec 编译并返回合法 JSON，不含纯本地结构验证）。
 
 | 厂商 | 模型名称与版本 | 测试样例 | 运行命令 | 实测结论 |
 | --- | --- | --- | --- | --- |
-| （待实测） | — | — | `wish2board compile --provider <id> --wish "..." --llm-record out.json` | — |
+| DeepSeek | `deepseek-chat` (2026-12-27) | case6 全矩阵 (3/3 通过) | `DEEPSEEK_API_KEY=<key> python tests/case6_provider_matrix.py --providers deepseek` | ✅ 通过：3 组 wish 均成功编译为合法 Spec，BOM/约束完整，规则层安全锁定正常合并 |
+| 其余 9 家 | — | — | — | 适配器代码就绪，API Key 待配置（`openai`/`claude`/`gemini` 等已设 `api_key_env` 环境变量注入，配置即用） |
