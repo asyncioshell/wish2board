@@ -37,9 +37,8 @@ LLM 适配器 `wish2board.llm` 已完成结构验证：
 
 ## 实测厂商记录
 
-> 只登记**实测通过**的厂商；工具生态赛道可按需接入模型，未配置 API Key 时离线规则引擎独立完成全部测试。
+> 只登记**实测通过**的厂商（通过 API 实际调用模型完成 Spec 编译并返回合法 JSON，不含纯本地结构验证）。当前未配置任何模型 API Key，离线规则引擎独立完成全部测试。适配器代码结构验证见上文，不计入模型兼容性加分。
 
 | 厂商 | 模型名称与版本 | 测试样例 | 运行命令 | 预期结果 | 实测结论 |
 | --- | --- | --- | --- | --- | --- |
-| DeepSeek | deepseek-v4-pro (DSH) | 适配器结构验证 | `python -c "from wish2board.llm import *; spec=compile_wish('锂电池供电 555 呼吸灯板 Type-C 充电')"` | Spec schema 正确，15 BOM，13 约束 | ✅ 结构验证通过，适配器就绪 |
-| （待扩展） | — | — | — | 输出合法 Spec JSON，13 项锁定约束齐全，CLI 退出码 0 | — |
+| （待实测） | — | — | `python -m wish2board compile --wish "..." --llm-base-url "..." --llm-model "..." --llm-record out.json` | 输出合法 Spec JSON，13 项锁定约束齐全，CLI 退出码 0 | — |
