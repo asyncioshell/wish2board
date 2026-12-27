@@ -123,7 +123,7 @@ def compile_wish(wish: str, base: Optional[Spec] = None, source: str = "rule") -
                     item["value"] = f"{spec.metrics['prog_resistor_ohm'] / 1000:.2f}k".replace(".00k", "k")
 
     # --- 呼吸周期与 R2/C1 ---
-    m_period = re.search(r"(?:周期|呼吸一次|放慢到|每隔)(?:放慢到|放快到|改到|调到|设为|约|到|为)?\s*(\d+(?:\.\d+)?)\s*(s|秒|ms)", w)
+    m_period = re.search(r"(?:周期|呼吸一次|放慢到|每隔|改为|改成)(?:放慢到|放快到|改到|改为|改成|调到|设为|约|到|为)?\s*(\d+(?:\.\d+)?)\s*(s|秒|ms)", w)
     if m_period:
         period = float(m_period.group(1)) / (1000.0 if m_period.group(2) == "ms" else 1.0)
         if 0.2 <= period <= 20.0:
