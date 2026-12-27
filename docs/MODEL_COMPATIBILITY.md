@@ -81,4 +81,5 @@ LLM 适配器与多厂商注册表已完成结构验证：
 | 厂商 | 模型名称与版本 | 测试样例 | 运行命令 | 实测结论 |
 | --- | --- | --- | --- | --- |
 | DeepSeek | `deepseek-chat` (2026-12-27) | case6 全矩阵 (3/3 通过) | `DEEPSEEK_API_KEY=<key> python tests/case6_provider_matrix.py --providers deepseek` | ✅ 通过：3 组 wish 均成功编译为合法 Spec，BOM/约束完整，规则层安全锁定正常合并 |
-| 其余 9 家 | — | — | — | 适配器代码就绪，API Key 待配置（`openai`/`claude`/`gemini` 等已设 `api_key_env` 环境变量注入，配置即用） |
+| WorkBuddy | `deepseek-v4.1-flash` (2026-12-27) | case6 全矩阵 (3/3 通过) | `WORKBUDDY_API_KEY=<key> python tests/case6_provider_matrix.py --providers workbuddy` | ✅ 通过：3 组 wish 均成功编译为合法 Spec，响应时间 w1≈35s（较慢），w2/w3 <7s |
+| 其余 8 家 | — | — | — | 适配器代码就绪，API Key 待配置（`openai`/`claude`/`gemini` 等已设 `api_key_env` 环境变量注入，配置即用） |
