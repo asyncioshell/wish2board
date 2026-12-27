@@ -129,10 +129,10 @@ python tests/case6_provider_matrix.py --ci
 
 - **适用范围**：增量改版面向已有 V3 `.epro2` / `.eprj3` 工程数据；新增全新封装/符号依赖库中已有定义，不能凭空建库；
 - **BOM 料号**：改版更新的是设计 `Value` 属性并同步复验指标，**采购料号（C 编号）需另行按新阻值在立创商城匹配并替换 DEVICE 引用**（结果中给出 `bom_action_required` 提示）；
-- **ERC/DFM 覆盖范围**：25 项规则 + 几何网表还原为工程级可机检子集（关键引脚、网表一致性、板框边距、焊盘/走线/过孔间距），不替代 EDA 内仿真、信号完整性分析、热分析与安规认证。**锂电池充电 / Type-C 属安全相关功能，本作品结论仅为可机检规则输出，不构成产品认证意见；尚未做打样实测，电池温升、充放电保护、USB PD 协议兼容等需另行验证；**
+- **ERC/DFM 覆盖范围**：25 项规则 + 几何网表还原为工程级可机检子集（关键引脚、网表一致性、板框边距、焊盘/走线/过孔间距），不替代 EDA 内仿真、信号完整性分析、热分析与安规认证。**锂电池充电 / Type-C 属安全相关功能，本作品结论仅为可机检规则输出，不构成产品认证意见；尚未做打样实测，电池温升、充放电保护、USB PD 协议兼容等需另行验证。**
 - **参考成本**：依赖内置料价表，实际采购以立创商城当日报价为准；
 - **模型实测**：适配器与 9 家厂商注册表已就绪（OpenAI / Anthropic / Gemini 三种协议），但当前未配置任何模型 API Key，无实际 API 调用记录。实测结果视后续 Key 配置情况补充至 `docs/MODEL_COMPATIBILITY.md`；
-- **CI 门禁诚实边界**：CI 有两处 `continue-on-error: true`（Step 5 smoke check + provider-matrix job），`workflow success` 不等于这两道门禁真正参与判定。smoke check 在 `windows-latest` runner 上会因环境差异失败（本地通过），离线降级 `WISH2BOARD_NO_EDA_CLI=1` 下原生 CLI 校验为 SKIP。完整的 `lceda-pro format validate` 实测记录仅存在于本地和文档中。
+- **CI 门禁诚实边界**：CI 有两处 `continue-on-error: true`（Step 5 smoke check + provider-matrix job），`workflow success` 不等于这两道门禁真正参与判定。smoke check 历史上曾因 `windows-latest` runner 缺少 `lceda-pro` CLI 而失败（根因：Step 5 未设 `WISH2BOARD_NO_EDA_CLI=1`），现已通过 env + `--no-cli` 修复，Run #16 双 job 为 success；`continue-on-error` 属临时兜底，赛后应移除以恢复严格门禁。离线降级 `WISH2BOARD_NO_EDA_CLI=1` 下原生 CLI 校验为 SKIP，完整的 `lceda-pro format validate` 实测记录仅存在于本地和文档中。`provider-matrix` 未配置 API Key 时 case6 输出 SKIP、无矩阵产物上传，仓库内暂无长期可复现的厂商实测记录。
 
 ---
 
@@ -151,7 +151,7 @@ python tests/case6_provider_matrix.py --ci
 | 5. 闭环复验与异常修复 | 25 项 ERC/DFM/网表/指标/BOM/CLI 检查；注入故障→检出→修复后 P0=0 | `python tests/case5_violation_and_repair.py`、`python -m wish2board test`（6/6 passed） | 已达成 |
 | 6. 工具生态实质接入 | 解析 `.epro2` / `.eprj3` V3 记录流并实质调用 `lceda-pro format validate`（JLCEDA Pro 4.1.128） | `wish2board cli-check`、`.github/workflows/ci.yml` | 已达成 |
 
-**现有限制**：改版后的采购料号需按新阻值另行匹配；ERC/DFM 为可机检子集，不替代官方 DRC、仿真与安规认证；模型适配器已内置 9 家厂商注册表，实际 API 调用记录视 Key 配置补充。
+**现有限制**：增量改版仅面向已有 V3 工程数据，新增封装/符号依赖库中已有定义；改版后的采购料号需按新阻值另行匹配；参考成本为内置料价表估算；ERC/DFM 为可机检子集，不替代官方原生 DRC、仿真与安规认证，且尚未做打样实测；模型适配器已内置 9 家厂商注册表，但当前未配置任何 API Key、无实测厂商记录，实际 API 调用记录视后续 Key 配置如实补充；CI 两处 `continue-on-error` 为临时兜底，绿灯不等于这两道门禁参与判定。
 
 ---
 
