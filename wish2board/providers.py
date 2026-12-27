@@ -65,6 +65,12 @@ BUILTIN_PROVIDERS: Dict[str, ProviderConfig] = {
         model="deepseek-v4-pro",
         api_key_env="DSH_API_KEY",
     ),
+    "deepseek": ProviderConfig(
+        id="deepseek", name="DeepSeek", api_type="openai",
+        base_url="https://api.deepseek.com/v1",
+        model="deepseek-chat",
+        api_key_env="DEEPSEEK_API_KEY",
+    ),
     "workbuddy": ProviderConfig(
         id="workbuddy", name="WorkBuddy", api_type="openai",
         base_url=os.environ.get("WORKBUDDY_BASE_URL", "https://api.workbuddy.ai/v1"),
