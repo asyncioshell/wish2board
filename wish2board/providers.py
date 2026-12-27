@@ -73,8 +73,8 @@ BUILTIN_PROVIDERS: Dict[str, ProviderConfig] = {
     ),
     "workbuddy": ProviderConfig(
         id="workbuddy", name="WorkBuddy", api_type="openai",
-        base_url=os.environ.get("WORKBUDDY_BASE_URL", "https://api.workbuddy.ai/v1"),
-        model="workbuddy-pro",
+        base_url=os.environ.get("WORKBUDDY_BASE_URL", "https://tokenhub.tencentmaas.com/v1"),
+        model="deepseek-v4.1-flash",
         api_key_env="WORKBUDDY_API_KEY",
     ),
     "qoderwork": ProviderConfig(
@@ -157,7 +157,7 @@ def compile_with_provider(
     *,
     base_spec: Optional[Spec] = None,
     record_path: Optional[str] = None,
-    timeout: float = 30.0,
+    timeout: float = 90.0,
     # 覆盖项 (留空则用 provider 默认值)
     base_url: str = "",
     model: str = "",
