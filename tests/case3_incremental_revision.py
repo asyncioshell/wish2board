@@ -21,7 +21,9 @@ WISH1 = "把充电电流改成 500mA，呼吸周期放慢到 2 秒"
 spec = compile_wish(WISH0)
 ledger = ConstraintLedger.from_spec(spec)
 base = baseline_project(os.path.join(FIX, "555_breathing_led_after.epro2"))
-assert base["normalization"]["ok"] is True
+# 无 lceda-pro 的干净环境（如 GitHub Actions）下 normalize_project 返回 ok=None，
+# 表示跳过原生 CLI 复验、仍完成 V3 Schema 与 PAD_NET 规范化，属预期离线降级
+assert base["normalization"]["ok"] in (True, None)
 base_path = os.path.join(WORK, "case3_baseline.epro2")
 write_project(base["project"], base_path)
 
