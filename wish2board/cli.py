@@ -15,6 +15,7 @@ from .export import export_all
 from .ledger import ConstraintLedger
 from .llm import compile_with_llm
 from .netlist import compare_netlists, extract_pcb, extract_schematic
+from .providers import compile_with_provider, list_providers
 from .revision import baseline_project, repair, revise
 from .rules import normalize_project, run_cli_format, verify_project
 from .spec import Spec, compile_wish
@@ -26,6 +27,16 @@ def _dump(obj: Any) -> None:
 
 
 def _compile_spec(args: argparse.Namespace) -> Spec:
+    provider = getattr(args, "provider", None)
+    if provider:
+        return compile_with_provider(
+            args.wish,
+            provider_id=provider,
+            base_url=getattr(args, "llm_base_url", "") or "",
+            model=getattr(args, "llm_model", "") or "",
+            api_key=getattr(args, "llm_api_key", "") or "",
+            record_path=getattr(args, "llm_record", None),
+        )
     if getattr(args, "llm_model", None):
         return compile_with_llm(
             args.wish, base_url=args.llm_base_url, model=args.llm_model,
@@ -191,6 +202,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="command", required=True)
 
     def add_spec_opts(p: argparse.ArgumentParser) -> None:
+        p.add_argument("--provider", default=None,
+                       help="模型厂商 id (dsh/workbuddy/openai/claude/gemini/...), "
+                            "使用内置注册表")
         p.add_argument("--llm-base-url", default="https://api.openai.com/v1")
         p.add_argument("--llm-model", default=None, help="非空则走 OpenAI 兼容模型适配器")
         p.add_argument("--llm-api-key", default=None)
