@@ -19,9 +19,10 @@ jobs:
         env:
           WISH2BOARD_NO_EDA_CLI: "1"
         run: python -m wish2board test
-      # 赛后 TODO: smoke check 在 windows-latest runner 上会失败（本地通过），
-      # 疑似 runner 编码/Shell 差异（Step 4 测试用例同样使用 Python 却正常）。
-      # 当前 continue-on-error: true 临时绕开，不影响核心测试门禁（Step 4 严格断言）。
+      # 历史失败已定位并修复：本步骤曾未设 WISH2BOARD_NO_EDA_CLI=1，
+      # 而 windows-latest runner 缺少 lceda-pro CLI，导致 smoke check 失败；
+      # 现由 env + --no-cli 走离线降级，Step 4 测试用例仍严格断言。
+      # continue-on-error: true 为赛后待移除的临时兜底（移除后本步骤参与门禁判定）。
       - name: CLI smoke check
         env:
           WISH2BOARD_NO_EDA_CLI: "1"
