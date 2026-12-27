@@ -29,3 +29,38 @@ jobs:
           python -m wish2board compile --wish "做一块锂电池供电的 555 呼吸灯板，要能 Type-C 充电" --out spec.json > spec_stdout.json
           python -m wish2board ledger --spec spec.json --lock-out constraints.json > ledger.json
           python -m wish2board verify --project fixtures/555_breathing_led_after.epro2 --no-cli --report report.json
+
+  # ── 多模型厂商验证矩阵 (可选 job) ──────────────────────────
+  # 赛事要求: 同一作品版本 + 同一组测试样例 → 验证不同厂商 → 可复现运行记录。
+  # 在 Settings → Secrets and variables → Actions 中按需配置:
+  #   OPENAI_API_KEY, DSH_API_KEY, WORKBUDDY_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY ...
+  # 未配置 Key 的厂商在测试中自动跳过。
+  provider-matrix:
+    runs-on: ubuntu-latest
+    continue-on-error: true  # 矩阵验证不影响核心 CI 绿
+    needs: test-cases        # 等核心用例先过
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run provider matrix
+        env:
+          WISH2BOARD_NO_EDA_CLI: "1"
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY || '' }}
+          DSH_API_KEY: ${{ secrets.DSH_API_KEY || '' }}
+          WORKBUDDY_API_KEY: ${{ secrets.WORKBUDDY_API_KEY || '' }}
+          QW_API_KEY: ${{ secrets.QW_API_KEY || '' }}
+          TRAE_API_KEY: ${{ secrets.TRAE_API_KEY || '' }}
+          CODEX_API_KEY: ${{ secrets.CODEX_API_KEY || '' }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY || '' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || '' }}
+          JLC_AGENT_API_KEY: ${{ secrets.JLC_AGENT_API_KEY || '' }}
+        run: python tests/case6_provider_matrix.py --ci
+      - name: Upload provider matrix report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provider-matrix
+          path: results/provider_matrix.json
+          if-no-files-found: ignore
