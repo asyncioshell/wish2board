@@ -52,6 +52,71 @@ def call_openai_compatible(wish: str, base_url: str, model: str,
         raise LLMError(f"模型输出非合法 JSON: {str(exc)[:160]}") from exc
 
 
+def call_anthropic_messages(wish: str, base_url: str, model: str,
+                            api_key: str, timeout: float = 30.0) -> Dict[str, Any]:
+    """Anthropic Messages API 适配器。
+
+    POST {base_url}/messages
+    Headers: x-api-key, anthropic-version: 2023-06-01
+    """
+    url = base_url.rstrip("/") + "/messages"
+    payload = {
+        "model": model,
+        "max_tokens": 1024,
+        "temperature": 0,
+        "system": SYSTEM_PROMPT,
+        "messages": [{"role": "user", "content": wish}],
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "x-api-key": api_key,
+            "anthropic-version": "2023-06-01",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+    text = body["content"][0]["text"].strip()
+    if text.startswith("```"):
+        text = "\n".join(line for line in text.splitlines() if not line.startswith("```")).strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise LLMError(f"模型输出非合法 JSON: {str(exc)[:160]}") from exc
+
+
+def call_gemini_generate_content(wish: str, base_url: str, model: str,
+                                  api_key: str, timeout: float = 30.0) -> Dict[str, Any]:
+    """Google Gemini API 适配器 (generateContent)。
+
+    POST {base_url}/models/{model}:generateContent?key={api_key}
+    """
+    url = f"{base_url.rstrip('/')}/models/{model}:generateContent?key={api_key}"
+    payload = {
+        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "contents": [{"parts": [{"text": wish}]}],
+        "generationConfig": {"temperature": 0},
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        body = json.loads(resp.read().decode("utf-8"))
+    text = body["candidates"][0]["content"]["parts"][0]["text"].strip()
+    if text.startswith("```"):
+        text = "\n".join(line for line in text.splitlines() if not line.startswith("```")).strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise LLMError(f"模型输出非合法 JSON: {str(exc)[:160]}") from exc
+
+
 def compile_with_llm(wish: str, base_url: str, model: str,
                      api_key: Optional[str] = None, base_spec: Optional[Spec] = None,
                      record_path: Optional[str] = None) -> Spec:
