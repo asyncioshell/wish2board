@@ -1,0 +1,34 @@
+# Wish2Board 赛事报名信息 · 直接复制粘贴
+
+## 赛道
+工具生态赛道
+
+## 项目名称
+Wish2Board · 许愿式硬件增量改版引擎
+
+## 一句话目标
+从一句产品构想出发，自动拆解功能指标、器件选型、成本与结构约束，端到端产出可编辑的嘉立创 EDA 原理图/PCB、BOM 与制造文件；用户追加或变更需求后，在原工程上做精准增量改版，完整保留已锁定约束，并闭环复验电气规则、可制造性与受影响关键指标。
+
+## GitHub 仓库
+https://github.com/asyncioshell/wish2board
+
+## 验收标准（6 项，全部已达成）
+
+| # | 目标 | 验收方式 | 实测 |
+| --- | --- | --- | --- |
+| 1 | 许愿 → 规格拆解 | `case1_wish_to_spec.py` | 13 约束 / 15 BOM / ¥1.33 |
+| 2 | 端到端可编辑工程 | `case2_end_to_end.py` + `lceda-pro format validate` | 77 引脚 0 差异，CLI 0 error |
+| 3 | 精准增量改版 | `case3_incremental_revision.py` | 仅 2 条 ATTR 变化 |
+| 4 | 锁定约束完整保留 | `case4_constraint_guard.py` | BLOCKED 拦截 + 零写入 |
+| 5 | 闭环复验与修复 | `case5_violation_and_repair.py` | 注入 3 项 P0 → 修复后 P0=0 |
+| 6 | EDA CLI 实质接入 | `lceda-pro format validate` | JLCEDA Pro 4.1.128 |
+
+一键复现：`python -m wish2board test` → SUMMARY: 5/5 passed
+
+## 现有限制
+- 改版后采购料号需按新阻值另行匹配
+- ERC/DFM 为可机检子集，不替代官方原生 DRC
+- 模型兼容性：适配器就绪，当前未配置 API Key（工具生态赛道可按需接入）
+
+## 参赛话题（README 与演示视频简介须完整保留）
+#嘉立创EDA AI生态热身赛
