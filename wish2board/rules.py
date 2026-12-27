@@ -271,6 +271,9 @@ def run_bom(sch: Dict[str, Any], spec: Optional[Spec]) -> List[Dict[str, Any]]:
 
 
 def detect_eda_cli(explicit: Optional[str] = None) -> Optional[str]:
+    # 显式离线开关：用于 CI / 干净环境强制走离线降级路径（并便于复验该路径）
+    if os.environ.get("WISH2BOARD_NO_EDA_CLI") == "1":
+        return None
     if explicit:
         return explicit if os.path.isfile(explicit) else None
     found = shutil.which("lceda-pro")
