@@ -32,7 +32,7 @@ out = os.path.join(WORK, "case5_repaired.epro2")
 r = repair(p, spec=spec)
 assert r["status"] == "OK", r["verify_after"]["failing"]
 assert r["verify_after"]["summary"]["P0"] == 0
-assert r["normalization"]["ok"] is True
+assert r["normalization"]["ok"] in (True, None)  # 无 EDA CLI 时离线降级
 write_project(p, out)
 cli = run_cli_format(r["project"])
 assert cli["ok"]
