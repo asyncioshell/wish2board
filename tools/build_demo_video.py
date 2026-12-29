@@ -58,7 +58,7 @@ def font(path: str, size: int) -> ImageFont.FreeTypeFont:
 F_TITLE = font(FONT_CN_B, 30)
 F_CHAPTER = font(FONT_CN_B, 17)
 F_NARR = font(FONT_CN, 19)
-F_MONO_CMD = font(FONT_MONO, 18)
+F_MONO_CMD = font(FONT_CN, 18)  # 命令行含中文参数，Consolas 会渲染成方块
 # 输出行可能包含中文（如 reason / message），使用支持 CJK 的等宽近似字体
 F_MONO_OUT = font(FONT_CN, 15)
 F_SMALL = font(FONT_CN, 14)
@@ -76,6 +76,19 @@ def wrap(text: str, limit: int) -> list[str]:
         if len(cur) >= limit:
             parts.append(cur)
             cur = ""
+    if cur:
+        parts.append(cur)
+    return parts
+
+
+def wrap_px(text: str, draw: ImageDraw.ImageDraw, fnt: ImageFont.FreeTypeFont, limit_px: float) -> list[str]:
+    parts, cur = [], ""
+    for ch in text:
+        if cur and draw.textlength(cur + ch, font=fnt) > limit_px:
+            parts.append(cur)
+            cur = ch
+        else:
+            cur += ch
     if cur:
         parts.append(cur)
     return parts
@@ -144,7 +157,7 @@ def draw_terminal(draw: ImageDraw.ImageDraw, scene: dict, lines: list[str], visi
     draw.text((x0 + 96, y0 + 8), "PowerShell / Git Bash  ·  wish2board", font=F_SMALL, fill=MUTED)
 
     cy = y0 + 50
-    cmd_lines = wrap(scene["display"], 118)
+    cmd_lines = wrap_px(scene["display"], draw, F_MONO_CMD, x1 - x0 - 62)
     for j, cl in enumerate(cmd_lines):
         prefix = "$ " if j == 0 else "  "
         draw.text((x0 + 20, cy), prefix, font=F_MONO_CMD, fill=GREEN)
